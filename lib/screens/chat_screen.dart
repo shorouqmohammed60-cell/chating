@@ -1,6 +1,8 @@
 import 'package:chating/services/auth_service.dart';
 import 'package:flutter/material.dart';
-
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:chating/services/message_service.dart';
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
 
@@ -9,8 +11,31 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
+  Future<void> sendMessage() async {
+    String message = messageController.text.trim();
+    if (message.isNotEmpty) {
+      User? user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        await _messageService.sendMessage(
+          senderId: user.uid,
+          message: message,
+        );
+        messageController.clear();
+      }
+    }
+  
+}
+  TextEditingController messageController = TextEditingController();
+  final MessageService _messageService = MessageService();
   final AuthService _authService = AuthService();
 
+
+
+@override
+  dispose() {
+    messageController.dispose();
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -27,6 +52,8 @@ class _ChatScreenState extends State<ChatScreen> {
             IconButton(
               onPressed: () {
               _authService.logout();
+             Navigator.pop(context);
+
               
               },
               icon: const Icon(Icons.logout, color: Colors.white),
@@ -35,50 +62,69 @@ class _ChatScreenState extends State<ChatScreen> {
           backgroundColor: Colors.orange,
           title: const Text("Chat Screen",style: TextStyle(color: Colors.white,fontSize: 23),),
         ),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            child: Column(
-             
-              children: [
-                Row(
-                  children: [
-                    //shrinkWrap: true,
+       body: Padding(
+  padding: const EdgeInsets.symmetric(
+    horizontal: 12,
+    vertical: 12,
+  ),
+  child: Column(
+    children: [
+      const Expanded(
+        child: Center(
+          child: Text("No messages yet"),
+        ),
+      ),
 
-                    Container(
-                      height: 50,
-                      width: 50,
-                      decoration: BoxDecoration(
-                        color: Colors.orange,
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: const IconButton(
-                        onPressed: null,
-                        icon: Icon(Icons.send_rounded),
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-
-                         Expanded(
-                           child: TextFormField(autocorrect: true,
-                                           keyboardType: TextInputType.text,
-                                           decoration: const InputDecoration(
-                                             hintText: "Enter your message",
-                                             border: OutlineInputBorder(
-                                               borderRadius: BorderRadius.all(Radius.circular(30)),
-                                             ),
-                                           ),
-                                           ),
-                         ),
-                   
-                  ],
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: TextFormField(
+              controller: messageController,
+              autocorrect: true,
+              keyboardType: TextInputType.text,
+              decoration: InputDecoration(
+                hintText: "Enter your message...",
+                filled: true,
+                fillColor: Colors.grey.shade100,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 14,
                 ),
-           
-              ],
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide.none,
+                ),
+              ),
             ),
           ),
-        ),
+
+          const SizedBox(width: 10),
+
+          Container(
+            height: 50,
+            width: 50,
+            decoration: const BoxDecoration(
+              color: Colors.orange,
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              onPressed: () {
+                sendMessage();
+              },
+              icon: const Icon(Icons.send_rounded),
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    ],
+  ),
+),
       ),
     );
   }

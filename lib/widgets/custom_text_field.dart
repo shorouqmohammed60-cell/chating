@@ -4,17 +4,16 @@ class CustomTextField extends StatefulWidget {
   const CustomTextField({
     super.key,
     required this.hintText,
-    required this.validetor,
+    required this.validator,
    //required this.onChanged,
    required this.controller,
    required this.obscureText,
 
   });
-  final FormFieldValidator<String> validetor;
+  final FormFieldValidator<String> validator;
   //final ValueChanged<String>? onChanged;
   final TextEditingController? controller;
   final bool obscureText;
-
   final String hintText;
 
   @override
@@ -23,10 +22,11 @@ class CustomTextField extends StatefulWidget {
 
 class _CustomTextFieldState extends State<CustomTextField> {
   bool _isPasswordObscured = true;
+  
   @override
   void initState() {
-    super.initState();
     _isPasswordObscured = widget.obscureText;
+    super.initState();
   }
 
   @override
@@ -36,7 +36,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
       
       enabled: true,
       //onChanged: onChanged,
-      validator: widget.validetor,
+      validator: widget.validator,
       controller: widget.controller,
       decoration: InputDecoration(
         border: OutlineInputBorder(
